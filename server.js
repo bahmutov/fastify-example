@@ -645,6 +645,33 @@ fastify.post('/add-item', (req, reply) => {
   }, addingDelay)
 })
 
+fastify.post('/add-item-slow', (req, reply) => {
+  const item = {
+    name: req.body['item-name'],
+    price: parseInt(req.body.price),
+  }
+
+  const addingDelay = 2000
+
+  console.log(
+    'will add %o to the database after %s',
+    item,
+    humanizeDuration(addingDelay, { round: true }),
+  )
+  setTimeout(() => {
+    console.log('adding the item %o to the database', item)
+    items.push(item)
+
+    reply.type('text/html').send(stripIndent`
+      <body>
+        <h3>${req.body['item-name']} will be added</h3>
+        <p>It might take a few minutes for the item to be added and indexed</p>
+        <p><a href="/items.html">Add another item</a></p>
+      </body>
+    `)
+  }, addingDelay)
+})
+
 fastify.post('/add-item-flaky', (req, reply) => {
   const item = {
     name: req.body['item-name'],
